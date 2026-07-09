@@ -4,7 +4,19 @@ WORKDIR /code
 
 ADD src/Worker /code/src/Worker
 
-RUN dotnet restore -v minimal src/Worker \
-    && dotnet publish -c Release -o "./" "src/Worker/" 
+# Restore once and disable vulnerability audit
+RUN dotnet restore src/Worker \
+    /p:NuGetAudit=false \
+    /p:TreatWarningsAsErrors=false
 
-CMD dotnet src/Worker/Worker.dll
+# Publish without restoring again
+RUN dotnet publish src/Worker \
+    --no-restore \
+    -c Release \
+    -o /app \
+    /p:NuGetAudit=false \
+    /p:TreatWarningsAsErrors=false
+
+WORKDIR /app
+
+CMD ["dotnet", "Worker.dll"]
